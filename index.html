@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Portfolio — MคZΣ (Version Néon & Motion)</title>
+
+<!-- Polices -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#050506;
+    --panel: rgba(255,255,255,0.03);
+    --accent:#00f0ff;
+    --accent-2:#9b00ff;
+    --muted:rgba(255,255,255,0.12);
+    --glass: rgba(255,255,255,0.02);
+    --radius:14px;
+    --text:#e6f9ff;
+    --transition: 0.24s cubic-bezier(.2,.9,.2,1);
+  }
+  /* Light theme vars (toggle via body.light) */
+  body.light { --bg: #f5f7fb; --panel: rgba(10,10,10,0.03); --text: #0a0a0a; --muted: rgba(10,10,10,0.12); }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background:var(--bg);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    overflow-x:hidden;
+    transition:background var(--transition), color var(--transition);
+  }
+
+  /* Loader overlay */
+  #loader {
+    position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(180deg, rgba(5,5,6,0.95), rgba(5,5,6,0.88));
+    color:var(--text); gap:14px; flex-direction:column;
+  }
+  .loader-ring{width:60px;height:60px;border-radius:50%;border:4px solid rgba(255,255,255,0.06);border-top-color:var(--accent); animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loader-text{font-weight:600;opacity:.9}
+
+  /* Canvas background */
+  #gl-canvas{position:fixed;inset:0;z-index:0;display:block;pointer-events:none}
+
+  /* site content */
+  .site{position:relative;z-index:5;min-height:100vh;display:flex;flex-direction:column;}
+
+/* ---------- Header ---------- */
+  header{
+    position:fixed;top:0;left:0;right:0;height:72px;display:flex;align-items:center;justify-content:space-between;padding:12px 28px;
+    backdrop-filter: blur(6px); background: linear-gradient(180deg, rgba(0,0,0,0.12), transparent); border-bottom:1px solid rgba(0,0,0,0.06);
+    z-index:50;
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:44px;height:44px;border-radius:10px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#050505; font-weight:800; box-shadow:0 8px 30px rgba(0,240,255,0.06);
+  }
+  .nav{display:flex;gap:16px;align-items:center}
+  .nav a{color:var(--text); text-decoration:none; font-weight:600; padding:6px 10px; border-radius:8px; transition:all .15s}
+  .nav a:hover{transform:translateY(-3px); box-shadow:0 8px 30px rgba(0,240,255,0.04)}
+  .controls{display:flex;gap:10px;align-items:center}
+  /* theme toggle */
+  .theme-switch{width:56px;height:34px;border-radius:999px;border:1px solid rgba(255,255,255,0.06);background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);display:inline-grid;place-items:center;cursor:pointer;position:relative;padding:4px}
+  .theme-switch .knob{width:26px;height:26px;border-radius:50%;background:var(--accent);box-shadow:0 6px 18px rgba(0,240,255,0.08);transform:translateX(0);transition:transform .28s}
+  body.light .theme-switch .knob{background:var(--accent-2); transform:translateX(22px)}
+  .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px 10px;border-radius:10px;color:var(--text);cursor:pointer}
+
+/* ---------- Hero ---------- */
+  .hero{display:flex;align-items:center;gap:36px;padding:120px 48px 80px 48px;min-height:70vh}
+  .hero-left{flex:1;max-width:820px}
+  .eyebrow{color:var(--muted);text-transform:uppercase;font-weight:700;letter-spacing:1px;font-size:.82rem;margin-bottom:8px}
+  h1{font-family:Orbitron,Inter, sans-serif;margin:0;font-size:clamp(36px,6vw,78px);line-height:0.95;letter-spacing:-1px; font-weight:700;
+      text-shadow: 0 8px 30px rgba(0,240,255,0.04);
+  }
+  .lead{color:rgba(230,249,255,0.9);font-size:1.05rem;max-width:56ch;margin-top:14px}
+  .cta-row{display:flex;gap:12px;margin-top:22px}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:12px;border:1px solid rgba(255,255,255,0.06);
+       background:linear-gradient(180deg, rgba(0,240,255,0.02), transparent); color:var(--text); font-weight:700; cursor:pointer; transition:all .18s}
+  .btn:hover{transform:translateY(-4px); box-shadow:0 18px 40px rgba(0,240,255,0.06)}
+  .btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.03)}
+  .profile-card{width:320px;border-radius:14px;padding:18px;background:var(--panel); border:1px solid rgba(255,255,255,0.03)}
+
+/* ---------- Sections ---------- */
+  section{padding:72px 48px}
+  .projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:20px}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,0.03);transition:all .25s;cursor:pointer;overflow:hidden}
+  .card:hover{transform:translateY(-10px); box-shadow:0 30px 60px rgba(0,0,0,0.6), 0 0 40px rgba(0,240,255,0.05); border-color: rgba(0,240,255,0.12)}
+  .card h3{margin:0 0 8px 0}
+  .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .tag{font-size:.8rem;padding:6px 8px;border-radius:999px;background:rgba(0,0,0,0.22);border:1px solid rgba(255,255,255,0.02)}
+
+/* ---------- Cursor ---------- */
+  .custom-cursor{position:fixed;left:0;top:0;width:18px;height:18px;border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:transform .12s ease, background .12s, width .12s, height .12s}
+  .cursor-dot{background:var(--accent); box-shadow:0 6px 18px rgba(0,240,255,0.08)}
+
+/* ---------- Floating gradient (animated) ---------- */
+  .float-gradient{
+    position:fixed;right:-20vw;top:10vh;width:60vw;height:60vh;border-radius:40%;filter:blur(50px);opacity:.35;z-index:1;pointer-events:none;
+    background: radial-gradient(circle at 20% 20%, var(--accent), transparent 20%), radial-gradient(circle at 80% 80%, var(--accent-2), transparent 20%);
+    animation: drift 12s ease-in-out infinite;
+  }
+  @keyframes drift{0%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6vh) rotate(6deg)}100%{transform:translateY(0) rotate(0)}}
+
+/* ---------- Footer ---------- */
+  footer{padding:36px 48px;border-top:1px solid rgba(255,255,255,0.02);display:flex;justify-content:space-between;align-items:center;gap:12px;color:rgba(255,255,255,0.6)}
+
+/* ---------- Responsive ---------- */
+  @media (max-width:980px){
+    .hero{flex-direction:column;padding:120px 20px 40px}
+    header{padding:10px 16px}
+    .profile-card{width:100%}
+    .float-gradient{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader" role="status" aria-live="polite">
+  <div class="loader-ring" aria-hidden="true"></div>
+  <div class="loader-text">Chargement du rendu…</div>
+  <div style="font-size:.9rem;color:var(--muted)">Si le chargement dure trop longtemps, réessaie ou ouvre via un serveur local.</div>
+</div>
+
+<!-- Three.js canvas -->
+<canvas id="gl-canvas" aria-hidden="true"></canvas>
+<div class="float-gradient" aria-hidden="true"></div>
+
+<div class="site" role="document">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">MZ</div>
+      <div>
+        <div style="font-weight:800">MคZΣ</div>
+        <div style="font-size:.82rem;color:var(--muted)">Motion & Web</div>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Menu principal">
+      <a href="#about">À propos</a>
+      <a href="#work">Projets</a>
+      <a href="#skills">Compétences</a>
+      <a href="#contact">Contact</a>
+    </nav>
+
+    <div class="controls" aria-hidden="false">
+      <button class="btn-ghost" id="soundToggle" title="Activer / Désactiver sons" aria-pressed="false">🔈</button>
+      <div class="theme-switch" id="themeSwitch" role="switch" aria-checked="false" title="Basculer thème">
+        <div class="knob" aria-hidden="true"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <main>
+    <section id="about" class="hero" aria-labelledby="h-about">
+      <div class="hero-left">
+        <div class="eyebrow">Développeur indépendant</div>
+        <h1 id="h-about">Motion — Interaction — WebGL</h1>
+        <p class="lead">Je conçois des expériences web sur-mesure : animations néon, micro-interactions, et rendu 3D léger. Le site illustre une base robuste et stylée, pensée pour être performante et accessible.</p>
+        <div class="cta-row">
+          <a class="btn" href="#work">Voir mes projets</a>
+          <a class="btn secondary" href="#contact">Me contacter</a>
+        </div>
+      </div>
+
+      <aside class="profile-card" aria-labelledby="profile-title">
+        <div style="display:flex;gap:12px;align-items:center">
+          <div style="width:72px;height:72px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;font-weight:800;color:#050505">MZ</div>
+          <div>
+            <div id="profile-title" style="font-weight:800">MคZΣ</div>
+            <div style="color:var(--muted)">Développeur Web • Motion Designer</div>
+          </div>
+        </div>
+        <div style="margin-top:12px;color:var(--muted)">Spécialités : Three.js • GLSL • Animations UI • Performance</div>
+      </aside>
+    </section>
+
+    <!-- Projets -->
+    <section id="work" aria-labelledby="work-title">
+      <h2 id="work-title">Projets récents</h2>
+      <div class="projects-grid" id="projectsGrid" aria-live="polite"></div>
+    </section>
+
+    <!-- Compétences -->
+    <section id="skills" aria-labelledby="skills-title">
+      <h2 id="skills-title">Compétences</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:16px">
+        <div style="background:var(--panel);padding:12px;border-radius:10px">
+          <div style="font-weight:700;display:flex;justify-content:space-between"><span>HTML / CSS</span><span>50%</span></div>
+          <div class="progress" style="margin-top:8px"><i data-width="50%"></i></div>
+        </div>
+        <div style="background:var(--panel);padding:12px;border-radius:10px">
+          <div style="font-weight:700;display:flex;justify-content:space-between"><span>JavaScript</span><span>30%</span></div>
+          <div class="progress" style="margin-top:8px"><i data-width="30px"></i></div>
+        </div>
+        <div style="background:var(--panel);padding:12px;border-radius:10px">
+          <div style="font-weight:700;display:flex;justify-content:space-between"><span>Three.js / WebGL</span><span>25%</span></div>
+          <div class="progress" style="margin-top:8px"><i data-width="25%"></i></div>
+        </div>
+        <div style="background:var(--panel);padding:12px;border-radius:10px">
+          <div style="font-weight:700;display:flex;justify-content:space-between"><span>Motion & UX</span><span>60%</span></div>
+          <div class="progress" style="margin-top:8px"><i data-width="60%"></i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Contact</h2>
+      <p style="max-width:60ch;color:var(--muted)">Disponible pour missions freelance et collaborations. Écris-moi : <a href="mailto:maze.devv@gmail.com" style="color:var(--accent)">maze.devv@gmail.com</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <div>© <span id="year"></span> MคZΣ</div>
+    <div style="opacity:.8">Conçu avec Three.js — accessible & performant</div>
+  </footer>
+</div>
+
+<!-- Custom cursor element -->
+<div class="custom-cursor" id="customCursor" aria-hidden="true"><div class="cursor-dot"></div></div>
+
+<!-- Three.js (CDN) -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+
+<script>
+/* ========== CONFIG & FALLBACKS ========== */
+const IS_TOUCH = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+if (IS_TOUCH) {
+  // Hide custom cursor on touch devices to avoid issues
+  document.getElementById('customCursor').style.display = 'none';
+}
+
+/* ========== Loader handling ========== */
+const loaderEl = document.getElementById('loader');
+function hideLoader() { loaderEl.style.display = 'none'; }
+
+/* ========== THEME (auto + toggle) ========== */
+const themeSwitch = document.getElementById('themeSwitch');
+function applyInitialTheme() {
+  const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+  if (prefersLight) document.body.classList.add('light');
+  else document.body.classList.remove('light');
+  themeSwitch.setAttribute('aria-checked', document.body.classList.contains('light'));
+  // set knob initial (CSS handles knob position)
+}
+applyInitialTheme();
+themeSwitch.addEventListener('click', () => {
+  document.body.classList.toggle('light');
+  themeSwitch.setAttribute('aria-checked', document.body.classList.contains('light'));
+  // persist preference
+  try { localStorage.setItem('MคZΣ-theme', document.body.classList.contains('light') ? 'light' : 'dark'); } catch(e){}
+});
+
+/* persist if user set previously */
+try {
+  const saved = localStorage.getItem('MคZΣ-theme');
+  if (saved === 'light') { document.body.classList.add('light'); themeSwitch.setAttribute('aria-checked','true'); }
+  else if (saved === 'dark') { document.body.classList.remove('light'); themeSwitch.setAttribute('aria-checked','false'); }
+} catch(e){}
+
+/* ========== SOUND (optional) ========== */
+const soundToggle = document.getElementById('soundToggle');
+let soundEnabled = false;
+soundToggle.addEventListener('click', ()=>{
+  soundEnabled = !soundEnabled;
+  soundToggle.textContent = soundEnabled ? '🔊' : '🔈';
+  soundToggle.setAttribute('aria-pressed', String(soundEnabled));
+});
+
+/* small click sound (played only when enabled) */
+function clickSound() {
+  if (!soundEnabled) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.value = 800;
+    g.gain.value = 0.02;
+    o.connect(g);
+    g.connect(ctx.destination);
+    o.start();
+    setTimeout(()=>{ o.stop(); ctx.close(); }, 80);
+  } catch(e){}
+}
+
+/* attach click sound for buttons (delegation) */
+document.addEventListener('click', (e)=>{
+  if (e.target.closest('.btn') || e.target.closest('.btn-ghost') || e.target.closest('.nav a')) clickSound();
+});
+
+/* ========== CUSTOM CURSOR ========== */
+const cursor = document.getElementById('customCursor');
+if (!IS_TOUCH) {
+  window.addEventListener('pointermove', (e) => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+  // enlarge cursor on interactive elements
+  const interactiveSelector = 'a, button, .card, .btn';
+  document.addEventListener('pointerover', (e) => {
+    if (e.target.closest(interactiveSelector)) {
+      cursor.style.transform = 'translate(-50%,-50%) scale(1.8)';
+      cursor.style.width = '36px'; cursor.style.height = '36px';
+    }
+  });
+  document.addEventListener('pointerout', (e) => {
+    if (e.target.closest(interactiveSelector)) {
+      cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+      cursor.style.width = '18px'; cursor.style.height = '18px';
+    }
+  });
+}
+
+/* ========== FLOATING GRADIENT - NO JS NEEDED (CSS anim) ========== */
+
+
+/* ========== THREE.JS BACKGROUND (robuste et performant) ========== */
+(async function initThree(){
+  const canvas = document.getElementById('gl-canvas');
+  let renderer, scene, camera, plane, geom, posAttr, original;
+
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputEncoding = THREE.sRGBEncoding;
+
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 10, 28);
+
+    scene.add(new THREE.AMZientLight(0xffffff, 0.35));
+    const dir = new THREE.DirectionalLight(0x00f0ff, 0.6);
+    dir.position.set(10, 30, 50);
+    scene.add(dir);
+
+    geom = new THREE.PlaneGeometry(60, 36, 140, 100);
+    const material = new THREE.MeshStandardMaterial({
+      color: 0x001e22,
+      emissive: 0x001823,
+      metalness: 0.05,
+      roughness: 0.7,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.96
+    });
+
+    plane = new THREE.Mesh(geom, material);
+    plane.rotation.x = -Math.PI/2.2;
+    plane.position.y = -6;
+    scene.add(plane);
+
+    posAttr = geom.attributes.position;
+    original = new Float32Array(posAttr.array);
+
+    // pointer / parallax
+    let pointer = { x:0, y:0 };
+    window.addEventListener('pointermove', (e) => {
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
+    });
+
+    // resize handler
+    window.addEventListener('resize', ()=> {
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+    });
+
+    // animation loop
+    const t0 = performance.now();
+    function animate() {
+      const t = (performance.now() - t0) * 0.001;
+      const mx = pointer.x * 3.6;
+      const my = pointer.y * 1.8;
+      for (let i=0; i<posAttr.count; i++){
+        const ix = i*3;
+        const ox = original[ix], oy = original[ix+1], oz = original[ix+2];
+        const wave = Math.sin((ox + t * 1.9) * 0.45) * 0.42 + Math.cos((oz + t * 1.2) * 0.38) * 0.28;
+        posAttr.array[ix+1] = oy + wave + (Math.sqrt(mx*mx + my*my) * 0.035);
+      }
+      posAttr.needsUpdate = true;
+
+      camera.position.x = Math.sin(t*0.12) * 1.5 + pointer.x * 1.6;
+      camera.position.z = 28 + Math.cos(t*0.07) * 1.2 - pointer.y * 2.2;
+      camera.lookAt(0,0,0);
+
+      renderer.render(scene, camera);
+      requestAnimationFrame(animate);
+    }
+
+    // small timeout to ensure first frame painted -> hide loader
+    requestAnimationFrame(()=> {
+      hideLoader();
+      animate();
+    });
+
+  } catch (err) {
+    // If WebGL fails, hide loader and continue (site still usable)
+    console.warn('Three.js initialization failed:', err);
+    hideLoader();
+    // hide canvas to avoid overlay problems
+    document.getElementById('gl-canvas').style.display = 'none';
+  }
+})();
+
+/* ========== PROJECTS GRID (placeholder data but robust) ========== */
+const projects = [
+  { id:1, title:'Étude de cas — Studio', desc:'Site one-page animé en WebGL et micro-interactions.', tags:['WebGL','Interaction','Design'], url:'#' },
+  { id:2, title:'Expérience de marque', desc:'Prototype interactif et identité motion.', tags:['Animation','UI','Three.js'], url:'#' },
+  { id:3, title:'Microsite produit', desc:'Microsite accessible et optimisé performance.', tags:['Performance','Accessibilité'], url:'#' },
+  { id:4, title:'Demo shaders', desc:'Prototype GLSL, optimisé mobile.', tags:['GLSL','Optimisation'], url:'#' },
+  { id:5, title:'Refonte portfolio', desc:'Refonte centrée UX et narration.', tags:['Portfolio','UX'], url:'#' },
+  { id:6, title:'Prototype interactif', desc:'Interactions avancées et storytelling.', tags:['Interaction','Prototype'], url:'#' }
+];
+
+const grid = document.getElementById('projectsGrid');
+projects.forEach(p => {
+  const el = document.createElement('article');
+  el.className = 'card';
+  el.tabIndex = 0;
+  el.innerHTML = `
+    <h3>${escapeHtml(p.title)}</h3>
+    <p>${escapeHtml(p.desc)}</p>
+    <div class="tags">${p.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>
+  `;
+  el.addEventListener('click', ()=> openProject(p));
+  el.addEventListener('keypress', (e)=> { if (e.key === 'Enter') openProject(p); });
+  grid.appendChild(el);
+});
+
+/* Project modal simple (accessible) */
+function openProject(p) {
+  // open new tab for now (placeholder). You can replace with modal
+  window.open(p.url, '_blank');
+}
+
+/* ========== INTERSECTIONOBSERVER for scroll animations & progress bars ========== */
+document.addEventListener('DOMContentLoaded', ()=> {
+  const items = document.querySelectorAll('.card, section h2');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        en.target.style.opacity = 1;
+        en.target.style.transform = 'translateY(0)';
+        en.target.style.transition = 'opacity .6s ease, transform .6s ease';
+        io.unobserve(en.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  items.forEach(i => {
+    i.style.opacity = 0; i.style.transform = 'translateY(16px)';
+    io.observe(i);
+  });
+
+  // progress bars
+  const bars = document.querySelectorAll('.progress > i');
+  const skillSection = document.getElementById('skills');
+  if (skillSection) {
+    const io2 = new IntersectionObserver((entries)=>{
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          bars.forEach(b => { const w = b.getAttribute('data-width'); b.style.width = w; });
+          io2.disconnect();
+        }
+      });
+    }, { threshold: 0.25 });
+    io2.observe(skillSection);
+  }
+});
+
+/* small helper */
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c])); }
+
+/* ========== Accessibility & small utilities ========== */
+// set year
+document.getElementById('year').textContent = new Date().getFullYear();
+
+// Safe focus outline for keyboard users
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab') document.body.classList.add('show-focus-outline');
+});
+document.addEventListener('mousedown', ()=> document.body.classList.remove('show-focus-outline'));
+
+</script>
+</body>
+</html>
